@@ -1,0 +1,17 @@
+.fw-container { position: fixed; bottom: 24px; right: 24px; z-index: 1000; display: flex; flex-direction: column; align-items: flex-end; gap: 16px; }
+.fw-trigger { width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #818cf8); color: white; border: none; font-size: 24px; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 8px 32px rgba(99, 102, 241, 0.3); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+.fw-trigger:hover { transform: scale(1.1); }
+.fw-trigger.active { transform: rotate(90deg); background: var(--emp-bg-card, var(--glass-bg)); color: var(--text-primary); border: 1px solid var(--border-color); box-shadow: 0 8px 32px rgba(0,0,0,0.12); }
+.fw-popup { width: 320px; background: var(--emp-bg-card, var(--glass-bg)); border: 1px solid var(--border-color); border-radius: var(--radius-lg, 16px); box-shadow: 0 16px 48px rgba(0,0,0,0.2); overflow: hidden; animation: emp-fadeInUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); transform-origin: bottom right; }
+.fw-popup-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--border-subtle, rgba(0,0,0,0.06)); background: var(--emp-bg-tertiary, var(--hover-bg)); }
+.fw-popup-header h4 { font-size: 14px; font-weight: 600; margin: 0; background: linear-gradient(135deg, #6366f1, #818cf8); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.fw-close { background: none; border: none; color: var(--text-muted, var(--text-secondary)); cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; transition: color 0.15s ease; }
+.fw-close:hover { color: var(--text-primary); }
+.fw-popup-body { padding: 20px; }
+.fw-popup-body p { font-size: 13.5px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 20px; }
+.fw-actions { display: flex; gap: 12px; }
+.fw-btn { flex: 1; padding: 8px 16px; border-radius: var(--radius-md, 10px); font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.25s ease; border: none; font-family: inherit; }
+.fw-btn.primary { background: #6366f1; color: white; }
+.fw-btn.primary:hover { background: #4f46e5; }
+.fw-btn.ghost { background: transparent; color: var(--text-secondary); border: 1px solid var(--border-color); }
+.fw-btn.ghost:hover { background: var(--emp-bg-tertiary, var(--hover-bg)); color: var(--text-primary); }

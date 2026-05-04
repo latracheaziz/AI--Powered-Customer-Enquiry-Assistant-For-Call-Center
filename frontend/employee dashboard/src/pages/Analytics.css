@@ -1,0 +1,128 @@
+.analytics-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.page-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+/* Summary row */
+.analytics-summary-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.analytics-summary-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: all var(--transition-base);
+  animation: fadeInUp 0.45s ease both;
+}
+
+.analytics-summary-card:hover {
+  border-color: var(--border-color-hover);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.asc-label {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-tertiary);
+}
+
+.asc-value {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.8px;
+}
+
+.asc-sub {
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.asc-sub.positive { color: var(--color-success); }
+.asc-sub.negative { color: var(--color-danger); }
+
+/* Mid row */
+.analytics-mid-row {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 20px;
+}
+
+/* Trend cell */
+.trend-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+  font-size: 13px;
+}
+.trend-cell.positive { color: var(--color-success); }
+.trend-cell.negative { color: var(--color-danger); }
+
+/* Perf KPIs */
+.perf-kpi-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.perf-kpi-row {}
+
+.perf-kpi-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.perf-kpi-label {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.perf-kpi-value {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.perf-kpi-bar-track {
+  height: 4px;
+  background: var(--border-subtle);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.perf-kpi-bar-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  animation: bar-grow 1s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes bar-grow {
+  from { width: 0 !important; }
+}
+
+@media (max-width: 1200px) {
+  .analytics-summary-row { grid-template-columns: repeat(2, 1fr); }
+  .analytics-mid-row     { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .analytics-summary-row { grid-template-columns: 1fr; }
+}

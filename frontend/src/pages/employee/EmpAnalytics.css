@@ -1,0 +1,6 @@
+.emp-analytics-page { display: flex; flex-direction: column; gap: 28px; }
+.emp-analytics-kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.emp-analytics-charts-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; }
+@media (max-width: 1100px) { .emp-analytics-kpi-row { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 1000px) { .emp-analytics-charts-row { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .emp-analytics-kpi-row { grid-template-columns: 1fr; } }

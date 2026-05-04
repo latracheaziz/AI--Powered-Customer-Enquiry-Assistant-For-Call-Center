@@ -1,0 +1,26 @@
+.stt-square-container { position: relative; width: 100%; margin: 0 auto; filter: drop-shadow(0 15px 30px rgba(99, 102, 241, 0.15)); animation: emp-fadeInUp 0.6s ease both; height: 100%; min-height: 350px;}
+.stt-square { position: relative; width: 100%; height: 100%; min-height: 350px; background: var(--emp-bg-card, var(--glass-bg)); border-bottom: 4px solid #6366f1; border-radius: 16px; display: flex; align-items: flex-start; justify-content: center; padding: 30px; transition: transform 0.4s ease; overflow: hidden; box-shadow: inset 0 0 40px rgba(99, 102, 241, 0.05); }
+.stt-square:hover { transform: translateY(-8px); }
+.stt-square::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(135deg, #6366f1, #818cf8); opacity: 0.05; pointer-events: none; }
+
+.stt-square-content { width: 100%; height: 100%; display: flex; flex-direction: column; gap: 16px; z-index: 2; }
+.stt-square-content.centered { justify-content: center; align-items: center; }
+
+.stt-header { font-size: 16px; font-weight: 700; color: #6366f1; display: flex; align-items: center; gap: 8px; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid var(--border-subtle, rgba(255,255,255,0.1)); padding-bottom: 12px; width: 100%;}
+.stt-empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: var(--text-secondary); }
+
+.stt-body { flex: 1; overflow-y: auto; max-height: 250px; position: relative; display: flex; align-items: flex-start; justify-content: flex-start; text-align: left; padding-right: 10px;}
+.stt-message { width: 100%; font-size: 15px; line-height: 1.6; padding: 10px 0; }
+.stt-message.active { opacity: 1; }
+.stt-message.client { color: var(--text-primary); }
+.text-danger { color: #ef4444; }
+.text-warning { color: #f59e0b; }
+.text-muted { color: var(--text-muted, #9ca3af); }
+
+.stt-glow { position: absolute; bottom: -15px; left: 10%; right: 10%; height: 30px; background: linear-gradient(135deg, #6366f1, #818cf8); filter: blur(25px); opacity: 0.5; z-index: -1; transition: opacity 0.4s; }
+.stt-square-container:hover .stt-glow { opacity: 0.8; }
+
+/* Custom Scrollbar for Transcript */
+.stt-body::-webkit-scrollbar { width: 4px; }
+.stt-body::-webkit-scrollbar-thumb { background: #6366f1; border-radius: 4px; opacity: 0.5; }
+.stt-body::-webkit-scrollbar-track { background: transparent; }

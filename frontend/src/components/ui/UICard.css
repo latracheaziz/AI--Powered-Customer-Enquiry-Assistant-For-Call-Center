@@ -1,0 +1,22 @@
+.ui-card {
+  background: var(--emp-bg-card, var(--glass-bg));
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg, 16px);
+  transition: all 0.25s ease;
+  animation: emp-fadeInUp 0.45s ease forwards;
+  overflow: hidden;
+}
+.ui-card:hover { border-color: var(--border-color-hover, var(--border-color)); box-shadow: var(--shadow-lg, 0 8px 32px rgba(0,0,0,0.12)); transform: translateY(-2px); }
+.ui-card--glowing:hover { box-shadow: var(--shadow-lg, 0 8px 32px rgba(0,0,0,0.12)), 0 0 20px rgba(99, 102, 241, 0.3); }
+
+.ui-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 20px 22px 0; }
+.ui-card-title { font-size: 15px; font-weight: 600; color: var(--text-primary); letter-spacing: -0.2px; }
+.ui-card-subtitle { font-size: 12.5px; color: var(--text-muted, var(--text-secondary)); margin-top: 3px; }
+.ui-card-action { flex-shrink: 0; }
+.ui-card-body { padding: 20px 22px; }
+.ui-card-body--no-padding { padding: 0; }
+
+@keyframes emp-fadeInUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}

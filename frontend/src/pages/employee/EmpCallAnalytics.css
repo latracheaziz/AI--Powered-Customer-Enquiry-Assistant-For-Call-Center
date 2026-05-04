@@ -1,0 +1,4 @@
+.emp-call-page { display: flex; flex-direction: column; gap: 28px; }
+.emp-charts-row { display: grid; grid-template-columns: 1.6fr 1fr; gap: 20px; }
+.emp-charts-side { display: flex; flex-direction: column; gap: 20px; }
+@media (max-width: 1000px) { .emp-charts-row { grid-template-columns: 1fr; } }

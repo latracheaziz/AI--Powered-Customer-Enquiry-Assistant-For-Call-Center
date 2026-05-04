@@ -1,0 +1,18 @@
+.stt-triangle-container { position: relative; width: 100%; max-width: 600px; margin: 0 auto; filter: drop-shadow(0 15px 30px rgba(99, 102, 241, 0.15)); animation: emp-fadeInUp 0.6s ease both; }
+.stt-triangle { position: relative; width: 100%; aspect-ratio: 1.15; background: var(--emp-bg-card, var(--glass-bg)); clip-path: polygon(50% 0%, 100% 100%, 0% 100%); border-bottom: 4px solid #6366f1; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 40px; transition: transform 0.4s ease; overflow: hidden; box-shadow: inset 0 0 40px rgba(99, 102, 241, 0.05); }
+.stt-triangle:hover { transform: translateY(-8px); }
+.stt-triangle::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(135deg, #6366f1, #818cf8); opacity: 0.1; pointer-events: none; }
+.stt-triangle-content { width: 65%; max-width: 320px; display: flex; flex-direction: column; gap: 16px; z-index: 2; }
+.stt-header { font-size: 14px; font-weight: 700; color: #6366f1; display: flex; align-items: center; justify-content: center; gap: 8px; text-transform: uppercase; letter-spacing: 1px; }
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; animation: pulse-danger 1.5s infinite; }
+@keyframes pulse-danger { 0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); transform: scale(1); } 70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); transform: scale(1.1); } 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); transform: scale(1); } }
+.stt-body { height: 140px; position: relative; display: flex; align-items: center; justify-content: center; }
+.stt-message { position: absolute; width: 100%; font-size: 14.5px; line-height: 1.5; text-align: center; opacity: 0; transform: translateY(15px) scale(0.95); transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1); pointer-events: none; }
+.stt-message.active { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+.stt-message.client { color: var(--text-primary); }
+.stt-message.client strong { color: #06b6d4; }
+.stt-message.agent { color: var(--text-secondary); }
+.stt-message.agent strong { color: #10b981; }
+.stt-glow { position: absolute; bottom: -15px; left: 10%; right: 10%; height: 30px; background: linear-gradient(135deg, #6366f1, #818cf8); filter: blur(25px); opacity: 0.5; z-index: -1; transition: opacity 0.4s; }
+.stt-triangle-container:hover .stt-glow { opacity: 0.8; }
+@media (max-width: 768px) { .stt-triangle-content { width: 85%; } }

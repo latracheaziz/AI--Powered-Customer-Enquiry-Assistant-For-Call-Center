@@ -1,0 +1,9 @@
+.emp-dashboard-page { display: flex; flex-direction: column; gap: 28px; }
+.emp-metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.emp-hero-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; align-items: start; }
+.emp-hero-main { display: flex; align-items: center; justify-content: center; }
+.emp-hero-side { display: flex; align-items: center; justify-content: center; }
+
+@media (max-width: 1100px) { .emp-metrics-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 900px) { .emp-hero-row { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .emp-metrics-grid { grid-template-columns: 1fr; } }

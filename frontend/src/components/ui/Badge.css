@@ -1,0 +1,27 @@
+.badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: var(--radius-full, 9999px);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge-pill--sm { font-size: 11px; padding: 2px 8px; }
+.badge-pill--md { font-size: 12px; padding: 3px 10px; }
+.badge-pill--lg { font-size: 13px; padding: 4px 12px; }
+
+.badge-pill--primary  { background: var(--color-primary-light, rgba(99, 102, 241, 0.1));  color: var(--color-primary, #6366f1); }
+.badge-pill--accent   { background: var(--color-accent-light, rgba(6, 182, 212, 0.1));   color: var(--color-accent, #06b6d4); }
+.badge-pill--success  { background: var(--color-success-light, rgba(16, 185, 129, 0.1));  color: var(--color-success, #10b981); }
+.badge-pill--warning  { background: var(--color-warning-light, rgba(245, 158, 11, 0.1));  color: var(--color-warning, #f59e0b); }
+.badge-pill--danger   { background: var(--color-danger-light, rgba(239, 68, 68, 0.1));   color: var(--color-danger, #ef4444); }
+.badge-pill--neutral  { background: var(--emp-bg-tertiary, #1a2035);          color: var(--text-secondary, #94a3b8); }
+
+.badge-pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}

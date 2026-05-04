@@ -1,0 +1,38 @@
+.emp-stat-card {
+  background: var(--emp-bg-card, var(--glass-bg));
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg, 16px);
+  padding: 22px 22px 18px;
+  display: flex; flex-direction: column; gap: 8px;
+  cursor: default; transition: all 0.25s ease;
+  position: relative; overflow: hidden;
+  animation: emp-fadeInUp 0.5s ease both;
+}
+.emp-stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; opacity: 0; transition: opacity 0.25s ease; }
+.emp-stat-card--primary::before { background: linear-gradient(90deg, #6366f1, #818cf8); }
+.emp-stat-card--accent::before  { background: linear-gradient(90deg, #06b6d4, #67e8f9); }
+.emp-stat-card--success::before { background: linear-gradient(90deg, #10b981, #34d399); }
+.emp-stat-card--warning::before { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+
+.emp-stat-card:hover { border-color: var(--border-color-hover, var(--border-color)); transform: translateY(-3px); box-shadow: 0 12px 40px rgba(0,0,0,0.15); }
+.emp-stat-card:hover::before { opacity: 1; }
+
+.emp-stat-card-top { display: flex; align-items: flex-start; justify-content: space-between; }
+.emp-stat-card-label { font-size: 12.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted, var(--text-secondary)); }
+
+.emp-stat-card-icon-wrap { width: 36px; height: 36px; border-radius: var(--radius-md, 10px); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; transition: transform 0.25s ease; }
+.emp-stat-card:hover .emp-stat-card-icon-wrap { transform: scale(1.1) rotate(-5deg); }
+.emp-stat-card-icon-wrap--primary { background: rgba(99, 102, 241, 0.1); color: #6366f1; }
+.emp-stat-card-icon-wrap--accent  { background: rgba(6, 182, 212, 0.1);  color: #06b6d4; }
+.emp-stat-card-icon-wrap--success { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+.emp-stat-card-icon-wrap--warning { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
+
+.emp-stat-card-value { font-size: 30px; font-weight: 800; color: var(--text-primary); letter-spacing: -1px; line-height: 1; margin-top: 4px; }
+.emp-stat-card-change { display: flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; }
+.emp-stat-card-change svg { font-size: 15px; flex-shrink: 0; }
+.emp-stat-card-change.positive { color: #10b981; }
+.emp-stat-card-change.negative { color: #ef4444; }
+
+.emp-stat-card-bar { height: 3px; background: var(--border-subtle, rgba(0,0,0,0.06)); border-radius: 9999px; overflow: hidden; margin-top: 6px; }
+.emp-stat-card-bar-fill { height: 100%; border-radius: 9999px; background: linear-gradient(90deg, #6366f1, #818cf8); transition: width 1s cubic-bezier(0.4, 0, 0.2, 1); animation: emp-bar-grow 1s cubic-bezier(0.4, 0, 0.2, 1) both; }
+@keyframes emp-bar-grow { from { width: 0 !important; } }
