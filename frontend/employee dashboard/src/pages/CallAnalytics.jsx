@@ -1,39 +1,42 @@
+/**
+ * CallAnalytics page — charts and table for call volume, sentiment, and topics.
+ *
+ * Sections:
+ *   1. Daily Call Trends (LineChart)
+ *   2. Global Sentiment (PieChart)
+ *   3. Topics Breakdown (horizontal BarChart)
+ *   4. Recent Live Calls (DataTable)
+ */
 import {
   LineChart, Line, BarChart, Bar, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
 } from 'recharts';
-import Card from '../components/ui/Card';
+import Card           from '../components/ui/Card';
 import ChartContainer from '../components/ui/ChartContainer';
-import DataTable from '../components/ui/DataTable';
-import Badge from '../components/ui/Badge';
-import Button from '../components/ui/Button';
+import DataTable      from '../components/ui/DataTable';
+import Badge          from '../components/ui/Badge';
+import Button         from '../components/ui/Button';
 import { useScrollReveal } from '../hooks/useScrollReveal';
-import {
-  callTrends,
-  sentimentDistribution,
-  topicsBreakdown,
-  recentCallsData
-} from '../data/dummyData';
+import { callTrends, sentimentDistribution, topicsBreakdown, recentCallsData } from '../data/dummyData';
 import './CallAnalytics.css';
 
-const statusVariant = { Resolved: 'success', Pending: 'warning', Dropped: 'danger' };
+// Maps call outcome to Badge variant
+const STATUS_VARIANT = { Resolved: 'success', Pending: 'warning', Dropped: 'danger' };
 
+// Table column definitions for recent calls
 const callColumns = [
-  { key: 'agent',    label: 'Agent', width: '160px' },
+  { key: 'agent',    label: 'Agent',    width: '160px' },
   { key: 'duration', label: 'Duration', width: '100px' },
   {
     key: 'outcome',
     label: 'Outcome',
     width: '120px',
-    render: (val) => (
-      <Badge variant={statusVariant[val] ?? 'neutral'} dot>
-        {val}
-      </Badge>
-    ),
+    render: (val) => <Badge variant={STATUS_VARIANT[val] ?? 'neutral'} dot>{val}</Badge>,
   },
-  { key: 'notes',    label: 'Notes' },
+  { key: 'notes', label: 'Notes' },
 ];
 
+// Reusable custom tooltip for all charts
 function CustomTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null;
   return (
@@ -50,6 +53,7 @@ function CustomTooltip({ active, payload, label }) {
   );
 }
 
+// Wraps children in a scroll-reveal animation
 function RevealSection({ children, delay = 0 }) {
   const [ref, visible] = useScrollReveal();
   return (
@@ -74,6 +78,7 @@ export default function CallAnalytics() {
         <Button variant="primary" size="sm">Export Report</Button>
       </div>
 
+      {/* Row 1: Line chart + Pie chart */}
       <RevealSection>
         <div className="analytics-charts-row">
           <ChartContainer title="Daily Call Trends" subtitle="Volume vs dropped over the day">
@@ -83,8 +88,8 @@ export default function CallAnalytics() {
                 <XAxis dataKey="time" tick={{ fontSize: 12, fill: 'var(--text-tertiary)' }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 12, fill: 'var(--text-tertiary)' }} axisLine={false} tickLine={false} />
                 <Tooltip content={<CustomTooltip />} />
-                <Line type="monotone" dataKey="calls" name="Total Calls" stroke="#6366f1" strokeWidth={2.5} dot={false} activeDot={{ r: 5 }} />
-                <Line type="monotone" dataKey="dropped" name="Dropped" stroke="#ef4444" strokeWidth={2.5} strokeDasharray="5 5" dot={false} activeDot={{ r: 5 }} />
+                <Line type="monotone" dataKey="calls"   name="Total Calls" stroke="#6366f1" strokeWidth={2.5} dot={false} activeDot={{ r: 5 }} />
+                <Line type="monotone" dataKey="dropped" name="Dropped"     stroke="#ef4444" strokeWidth={2.5} strokeDasharray="5 5" dot={false} activeDot={{ r: 5 }} />
               </LineChart>
             </ResponsiveContainer>
           </ChartContainer>
@@ -94,13 +99,9 @@ export default function CallAnalytics() {
               <PieChart>
                 <Pie
                   data={sentimentDistribution}
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={65}
-                  outerRadius={100}
-                  paddingAngle={4}
-                  dataKey="value"
-                  strokeWidth={0}
+                  cx="50%" cy="50%"
+                  innerRadius={65} outerRadius={100}
+                  paddingAngle={4} dataKey="value" strokeWidth={0}
                 >
                   {sentimentDistribution.map((entry, i) => (
                     <Cell key={i} fill={entry.color} />
@@ -108,13 +109,7 @@ export default function CallAnalytics() {
                 </Pie>
                 <Tooltip
                   formatter={(value, name) => [`${value}%`, name]}
-                  contentStyle={{
-                    background: 'var(--bg-card)',
-                    border: '1px solid var(--border-color)',
-                    borderRadius: '8px',
-                    fontSize: '13px',
-                    color: 'var(--text-primary)',
-                  }}
+                  contentStyle={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: '8px', fontSize: '13px', color: 'var(--text-primary)' }}
                 />
                 <Legend iconType="circle" iconSize={8} formatter={(value) => (
                   <span style={{ fontSize: '12.5px', color: 'var(--text-secondary)' }}>{value}</span>
@@ -125,6 +120,7 @@ export default function CallAnalytics() {
         </div>
       </RevealSection>
 
+      {/* Row 2: Horizontal bar chart for topics */}
       <RevealSection delay={80}>
         <div className="analytics-second-row">
           <ChartContainer title="Topics Breakdown" subtitle="Distribution of support issues">
@@ -141,6 +137,7 @@ export default function CallAnalytics() {
         </div>
       </RevealSection>
 
+      {/* Row 3: Recent calls table */}
       <RevealSection delay={160}>
         <Card title="Recent Live Calls" subtitle="Feed covering agent interactions and final outcomes">
           <DataTable columns={callColumns} data={recentCallsData} pageSize={5} />

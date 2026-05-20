@@ -1,19 +1,15 @@
+/**
+ * MyWork page — employee's personal KPI stats and daily summary.
+ */
 import StatCard from '../components/ui/StatCard';
 import { employeeMetrics } from '../data/dummyData';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 import {
-  HiOutlinePhone,
-  HiOutlineClock,
-  HiOutlineChatBubbleBottomCenterText,
-  HiOutlineDocumentText,
+  HiOutlinePhone, HiOutlineClock, HiOutlineDocumentText,
 } from 'react-icons/hi2';
 
-const kpiIcons = [
-  HiOutlinePhone,
-  HiOutlineClock,
-  HiOutlineClock,
-  HiOutlineDocumentText,
-];
+// One icon per metric card (order matches employeeMetrics array)
+const kpiIcons = [HiOutlinePhone, HiOutlineClock, HiOutlineClock, HiOutlineDocumentText];
 
 function RevealSection({ children, delay = 0 }) {
   const [ref, visible] = useScrollReveal();
@@ -38,31 +34,31 @@ export default function MyWork() {
         </div>
       </div>
 
+      {/* KPI stat cards */}
       <RevealSection>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '20px' }}>
-          {employeeMetrics.map((stat, i) => {
-            const Icon = kpiIcons[i];
-            return (
-              <StatCard
-                key={stat.id}
-                title={stat.title}
-                value={stat.value}
-                change={stat.change}
-                color={stat.color}
-                icon={Icon}
-                delay={i * 60}
-              />
-            );
-          })}
+          {employeeMetrics.map((stat, i) => (
+            <StatCard
+              key={stat.id}
+              title={stat.title}
+              value={stat.value}
+              change={stat.change}
+              color={stat.color}
+              icon={kpiIcons[i]}
+              delay={i * 60}
+            />
+          ))}
         </div>
       </RevealSection>
-      
-      {/* Visual placeholder for further tasks or to-do lists */}
+
+      {/* Empty state / daily wrap-up message */}
       <RevealSection delay={100}>
-        <div style={{ 
-          marginTop: '20px', padding: '40px', background: 'var(--bg-card)', 
-          border: '1px dashed var(--border-color)', borderRadius: 'var(--radius-lg)', 
-          textAlign: 'center', color: 'var(--text-tertiary)', fontSize: '14px' 
+        <div style={{
+          marginTop: '20px', padding: '40px',
+          background: 'var(--bg-card)',
+          border: '1px dashed var(--border-color)',
+          borderRadius: 'var(--radius-lg)',
+          textAlign: 'center', color: 'var(--text-tertiary)', fontSize: '14px',
         }}>
           You're all caught up for today. Keep up the great work!
         </div>

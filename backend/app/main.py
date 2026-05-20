@@ -1,10 +1,10 @@
 """
 FastAPI application entry point.
 
-- Creates database tables on startup
-- Seeds the super admin user
-- Configures CORS for React frontend
-- Registers all route modules
+On startup (via lifespan):
+  1. Creates all database tables from SQLAlchemy models
+  2. Seeds the super admin user if not already present
+  3. Registers CORS middleware and all route modules
 """
 
 import logging
@@ -14,22 +14,25 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.database import Base, engine, SessionLocal
 from app.core.config import settings
-from app.models.user import User  # noqa: F401 — ensures table is registered
-from app.models.employee import Employee  # noqa: F401 — ensures table is registered
-from app.models.call_record import CallRecord  # noqa: F401 — ensures table is registered
+# Import models so SQLAlchemy registers them with Base.metadata before create_all()
+from app.models import user, employee, call_record  # noqa: F401
 from app.routes import auth, employee, calls
 
 logger = logging.getLogger(__name__)
 
 
 def seed_super_admin() -> None:
-    """Create the default super admin user if it doesn't already exist."""
+    """
+    Ensure the default super admin account exists.
+    Skips silently if already seeded — safe to call on every startup.
+    Uses a local import to avoid circular dependency issues at module level.
+    """
     from app.services.user_service import get_user_by_email, create_user
 
     db = SessionLocal()
     try:
-        existing = get_user_by_email(db, settings.SUPER_ADMIN_EMAIL)
-        if existing:
+        # Check by email — if the record exists, nothing to do
+        if get_user_by_email(db, settings.SUPER_ADMIN_EMAIL):
             logger.info("Super admin already exists — skipping seed")
             return
 
@@ -40,48 +43,64 @@ def seed_super_admin() -> None:
             role="super_admin",
             full_name="Super Admin",
         )
-        logger.info("Super admin seeded successfully (%s)", settings.SUPER_ADMIN_EMAIL)
+        logger.info("Super admin seeded: %s", settings.SUPER_ADMIN_EMAIL)
     except Exception as e:
+        # Log but don't crash startup — the app can still run without seeding
         logger.error("Failed to seed super admin: %s", e)
     finally:
-        db.close()
+        db.close()  # always release the connection
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Application startup/shutdown lifecycle."""
-    # ── Startup ─────────────────────────────────────────────
+    """
+    Async context manager for application startup/shutdown.
+    Code before 'yield' runs on startup; code after runs on shutdown.
+    FastAPI calls this automatically when the server starts/stops.
+    """
+    # ── Startup ──────────────────────────────────────────────────────────
+    # Create all tables defined by SQLAlchemy models (no-op if they exist)
     Base.metadata.create_all(bind=engine)
     seed_super_admin()
-    logger.info("Application started — tables created, admin seeded")
-    yield
-    # ── Shutdown ────────────────────────────────────────────
-    logger.info("Application shutting down")
+    logger.info("App started — tables created, admin seeded")
+
+    yield  # server is running and serving requests here
+
+    # ── Shutdown ─────────────────────────────────────────────────────────
+    logger.info("App shutting down")
 
 
+# ─── Application instance ─────────────────────────────────────────────────────
 app = FastAPI(
     title=settings.APP_TITLE,
     version=settings.APP_VERSION,
     description=settings.APP_DESCRIPTION,
-    lifespan=lifespan,
+    lifespan=lifespan,  # register our startup/shutdown hooks
 )
 
-# ─── CORS Middleware ────────────────────────────────────────
+# ─── CORS Middleware ──────────────────────────────────────────────────────────
+# Allows the React frontend (running on a different port) to call this API.
+# In production, CORS_ORIGINS should be restricted to the exact frontend domain.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.CORS_ORIGINS,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=settings.CORS_ORIGINS,  # list of allowed frontend origins
+    allow_credentials=True,               # needed for cookie-based auth (future use)
+    allow_methods=["*"],                  # GET, POST, PUT, DELETE, etc.
+    allow_headers=["*"],                  # Authorization, Content-Type, etc.
 )
 
-# ─── Routes ────────────────────────────────────────────────
+# ─── Route registration ───────────────────────────────────────────────────────
+# Each router groups related endpoints under its own prefix (/auth, /employees, /calls)
 app.include_router(auth.router)
 app.include_router(employee.router)
 app.include_router(calls.router)
 
 
+# ─── Health check endpoint ────────────────────────────────────────────────────
 @app.get("/health", tags=["Health"])
 def health_check():
-    """Health check endpoint."""
+    """
+    Lightweight endpoint used by load balancers and monitoring tools
+    to verify the service is running and responding.
+    """
     return {"status": "ok", "version": settings.APP_VERSION}

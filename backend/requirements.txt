@@ -11,3 +11,4 @@ httpx
 SpeechRecognition
 pydub
 requests
+imageio-ffmpeg

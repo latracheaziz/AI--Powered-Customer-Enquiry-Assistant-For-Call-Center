@@ -5,6 +5,7 @@ Authentication routes — register, login, and current user profile.
 import logging
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
+
 from app.schemas.user import UserCreate, UserLogin, UserOut, TokenResponse
 from app.services.user_service import create_user, get_user_by_email
 from app.core.security import verify_password
@@ -15,84 +16,42 @@ router = APIRouter(prefix="/auth", tags=["Authentication"])
 logger = logging.getLogger(__name__)
 
 
-@router.post(
-    "/register",
-    response_model=UserOut,
-    status_code=status.HTTP_201_CREATED,
-    summary="Register a new user",
-)
+@router.post("/register", response_model=UserOut, status_code=status.HTTP_201_CREATED, summary="Register a new user")
 def register(data: UserCreate, db: Session = Depends(get_db)):
     """
     Register a new user account.
-
     - Validates email uniqueness
-    - Hashes password before storing
-    - Returns user data (never the password hash)
+    - Hashes the password before storing
     """
-    existing = get_user_by_email(db, data.email)
-    if existing:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="An account with this email already exists",
-        )
+    if get_user_by_email(db, data.email):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="An account with this email already exists")
 
-    user = create_user(
-        db,
-        email=data.email,
-        password=data.password,
-        full_name=data.full_name,
-    )
-    return user
+    return create_user(db, email=data.email, password=data.password, full_name=data.full_name)
 
 
-@router.post(
-    "/login",
-    response_model=TokenResponse,
-    summary="Login and get JWT token",
-)
+@router.post("/login", response_model=TokenResponse, summary="Login and get a JWT token")
 def login(data: UserLogin, db: Session = Depends(get_db)):
     """
-    Authenticate a user and return a JWT access token.
-
-    - Validates credentials
-    - Returns token + user info for the frontend
+    Authenticate a user and return a signed JWT access token.
+    - Returns token + user info for the frontend to store
     """
-    logger.info(f"Login attempt for email: {data.email}")
+    logger.info(f"Login attempt: {data.email}")
     user = get_user_by_email(db, data.email)
 
     if not user:
-        logger.warning(f"Login failed: User not found for email ({data.email})")
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="User not found",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-        
-    logger.info(f"User found in DB for email: {data.email}")
+        logger.warning(f"Login failed: user not found ({data.email})")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found", headers={"WWW-Authenticate": "Bearer"})
 
     if not verify_password(data.password, user.hashed_password):
-        logger.warning(f"Login failed: Incorrect password for email ({data.email})")
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Incorrect password",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-        
-    logger.info(f"Login successful for email: {data.email}")
+        logger.warning(f"Login failed: wrong password ({data.email})")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Incorrect password", headers={"WWW-Authenticate": "Bearer"})
 
-    access_token = create_access_token(data={"sub": user.email, "role": user.role})
-
-    return TokenResponse(
-        access_token=access_token,
-        user=UserOut.model_validate(user),
-    )
+    logger.info(f"Login successful: {data.email}")
+    token = create_access_token(data={"sub": user.email, "role": user.role})
+    return TokenResponse(access_token=token, user=UserOut.model_validate(user))
 
 
-@router.get(
-    "/me",
-    response_model=UserOut,
-    summary="Get current user profile",
-)
+@router.get("/me", response_model=UserOut, summary="Get current user profile")
 def get_me(current_user=Depends(get_current_user)):
-    """Return the currently authenticated user's profile."""
+    """Return the authenticated user's profile."""
     return current_user

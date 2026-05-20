@@ -1,7 +1,11 @@
+/**
+ * Settings page — tabbed interface for Profile, Appearance, Notifications,
+ * Security, Billing, and Localization settings.
+ */
 import { useState } from 'react';
-import Card from '../components/ui/Card';
+import Card   from '../components/ui/Card';
 import Button from '../components/ui/Button';
-import Badge from '../components/ui/Badge';
+import Badge  from '../components/ui/Badge';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 import { useTheme } from '../context/ThemeContext';
 import './Settings.css';
@@ -11,6 +15,17 @@ import {
   HiOutlineCheckCircle,
 } from 'react-icons/hi2';
 
+// Tab definitions
+const TABS = [
+  { key: 'profile',       label: 'Profile',       icon: HiOutlineUser       },
+  { key: 'appearance',    label: 'Appearance',    icon: HiOutlinePaintBrush },
+  { key: 'notifications', label: 'Notifications', icon: HiOutlineBell       },
+  { key: 'security',      label: 'Security',      icon: HiOutlineShieldCheck},
+  { key: 'billing',       label: 'Billing',       icon: HiOutlineCreditCard },
+  { key: 'localization',  label: 'Localization',  icon: HiOutlineGlobeAlt   },
+];
+
+// Reusable scroll-reveal animation wrapper
 function RevealSection({ children, delay = 0 }) {
   const [ref, visible] = useScrollReveal();
   return (
@@ -24,6 +39,7 @@ function RevealSection({ children, delay = 0 }) {
   );
 }
 
+// Accessible toggle switch component
 function Toggle({ checked, onChange, label, description }) {
   return (
     <div className="setting-toggle-row">
@@ -43,34 +59,27 @@ function Toggle({ checked, onChange, label, description }) {
   );
 }
 
-const tabs = [
-  { key: 'profile',       label: 'Profile',       icon: HiOutlineUser },
-  { key: 'appearance',    label: 'Appearance',    icon: HiOutlinePaintBrush },
-  { key: 'notifications', label: 'Notifications', icon: HiOutlineBell },
-  { key: 'security',      label: 'Security',      icon: HiOutlineShieldCheck },
-  { key: 'billing',       label: 'Billing',       icon: HiOutlineCreditCard },
-  { key: 'localization',  label: 'Localization',  icon: HiOutlineGlobeAlt },
-];
-
 export default function Settings() {
   const [activeTab, setActiveTab] = useState('profile');
-  const { isDark, toggleTheme } = useTheme();
-  const [saved, setSaved] = useState(false);
+  const { isDark, toggleTheme }   = useTheme();
+  const [saved, setSaved]         = useState(false);
 
   const [notifs, setNotifs] = useState({
-    email: true,  push: true,  sms: false,
-    marketing: false, security: true, updates: true,
+    email: true, push: true, sms: false, marketing: false, security: true, updates: true,
   });
 
   const [profile, setProfile] = useState({
-    name: 'Aziz', email: 'aziz@example.com',
-    role: 'Admin', company: 'Dashboard Inc.', timezone: 'UTC+1',
+    name: 'Aziz', email: 'aziz@example.com', role: 'Admin', company: 'Dashboard Inc.',
   });
 
   const handleSave = () => {
     setSaved(true);
     setTimeout(() => setSaved(false), 2500);
   };
+
+  const updateNotif  = (key, val)  => setNotifs((prev)  => ({ ...prev, [key]: val }));
+  const updateProfile = (key, val) => setProfile((prev) => ({ ...prev, [key]: val }));
+  const currentTheme = isDark ? 'dark' : 'light';
 
   return (
     <div className="settings-page">
@@ -85,22 +94,19 @@ export default function Settings() {
       </div>
 
       <div className="settings-layout">
-        {/* Sidebar tabs */}
+        {/* Sidebar tab navigation */}
         <RevealSection>
           <Card padding={false}>
             <nav className="settings-tabs">
-              {tabs.map((t) => {
-                const Icon = t.icon;
-                return (
-                  <button
-                    key={t.key}
-                    className={`settings-tab ${activeTab === t.key ? 'active' : ''}`}
-                    onClick={() => setActiveTab(t.key)}
-                  >
-                    <Icon /> {t.label}
-                  </button>
-                );
-              })}
+              {TABS.map(({ key, label, icon: Icon }) => (
+                <button
+                  key={key}
+                  className={`settings-tab ${activeTab === key ? 'active' : ''}`}
+                  onClick={() => setActiveTab(key)}
+                >
+                  <Icon /> {label}
+                </button>
+              ))}
             </nav>
           </Card>
         </RevealSection>
@@ -116,29 +122,27 @@ export default function Settings() {
                     <div className="settings-avatar">AZ</div>
                     <div>
                       <Button variant="secondary" size="sm">Change Avatar</Button>
-                      <p style={{ fontSize: '12px', color: 'var(--text-tertiary)', marginTop: '6px' }}>
-                        JPG, PNG, GIF – max 2MB
-                      </p>
+                      <p style={{ fontSize: '12px', color: 'var(--text-tertiary)', marginTop: '6px' }}>JPG, PNG, GIF – max 2MB</p>
                     </div>
                   </div>
                   <div className="form-row">
                     <div className="form-group">
                       <label>Full Name</label>
-                      <input value={profile.name} onChange={(e) => setProfile({ ...profile, name: e.target.value })} />
+                      <input value={profile.name} onChange={(e) => updateProfile('name', e.target.value)} />
                     </div>
                     <div className="form-group">
                       <label>Email</label>
-                      <input type="email" value={profile.email} onChange={(e) => setProfile({ ...profile, email: e.target.value })} />
+                      <input type="email" value={profile.email} onChange={(e) => updateProfile('email', e.target.value)} />
                     </div>
                   </div>
                   <div className="form-row">
                     <div className="form-group">
                       <label>Role</label>
-                      <input value={profile.role} onChange={(e) => setProfile({ ...profile, role: e.target.value })} />
+                      <input value={profile.role} onChange={(e) => updateProfile('role', e.target.value)} />
                     </div>
                     <div className="form-group">
                       <label>Company</label>
-                      <input value={profile.company} onChange={(e) => setProfile({ ...profile, company: e.target.value })} />
+                      <input value={profile.company} onChange={(e) => updateProfile('company', e.target.value)} />
                     </div>
                   </div>
                   <div className="form-group">
@@ -159,8 +163,8 @@ export default function Settings() {
                     {['dark', 'light'].map((t) => (
                       <button
                         key={t}
-                        className={`theme-option ${(isDark ? 'dark' : 'light') === t ? 'active' : ''}`}
-                        onClick={() => { if ((isDark ? 'dark' : 'light') !== t) toggleTheme(); }}
+                        className={`theme-option ${currentTheme === t ? 'active' : ''}`}
+                        onClick={() => { if (currentTheme !== t) toggleTheme(); }}
                       >
                         <div className={`theme-preview theme-preview--${t}`} />
                         <span>{t.charAt(0).toUpperCase() + t.slice(1)}</span>
@@ -169,14 +173,14 @@ export default function Settings() {
                   </div>
                   <div className="setting-group-label" style={{ marginTop: '24px' }}>Accent Color</div>
                   <div className="color-options">
-                    {['#6366f1','#06b6d4','#10b981','#f59e0b','#ef4444','#8b5cf6'].map((c) => (
+                    {['#6366f1', '#06b6d4', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'].map((c) => (
                       <button key={c} className="color-swatch" style={{ background: c }} title={c} />
                     ))}
                   </div>
                   <div className="setting-group-label" style={{ marginTop: '24px' }}>Interface</div>
-                  <Toggle label="Compact mode" description="Reduce spacing for a denser layout" checked={false} onChange={() => {}} />
-                  <Toggle label="Animations" description="Enable motion effects and transitions" checked={true} onChange={() => {}} />
-                  <Toggle label="Custom cursor" description="Show the animated cursor trail" checked={true} onChange={() => {}} />
+                  <Toggle label="Compact mode"   description="Reduce spacing for a denser layout"          checked={false} onChange={() => {}} />
+                  <Toggle label="Animations"     description="Enable motion effects and transitions"        checked={true}  onChange={() => {}} />
+                  <Toggle label="Custom cursor"  description="Show the animated cursor trail"               checked={true}  onChange={() => {}} />
                 </div>
               </Card>
             </RevealSection>
@@ -187,13 +191,13 @@ export default function Settings() {
               <Card title="Notification Preferences" subtitle="Choose how you want to be notified">
                 <div className="settings-form">
                   <div className="setting-group-label">Channels</div>
-                  <Toggle label="Email notifications"  description="Get notified via email"    checked={notifs.email}     onChange={(v) => setNotifs({ ...notifs, email: v })} />
-                  <Toggle label="Push notifications"   description="Browser push alerts"       checked={notifs.push}      onChange={(v) => setNotifs({ ...notifs, push: v })} />
-                  <Toggle label="SMS notifications"    description="Text message alerts"       checked={notifs.sms}       onChange={(v) => setNotifs({ ...notifs, sms: v })} />
+                  <Toggle label="Email notifications" description="Get notified via email"    checked={notifs.email}     onChange={(v) => updateNotif('email', v)} />
+                  <Toggle label="Push notifications"  description="Browser push alerts"       checked={notifs.push}      onChange={(v) => updateNotif('push', v)} />
+                  <Toggle label="SMS notifications"   description="Text message alerts"       checked={notifs.sms}       onChange={(v) => updateNotif('sms', v)} />
                   <div className="setting-group-label" style={{ marginTop: '24px' }}>Types</div>
-                  <Toggle label="Marketing & offers"   description="Promotions and new features" checked={notifs.marketing} onChange={(v) => setNotifs({ ...notifs, marketing: v })} />
-                  <Toggle label="Security alerts"      description="Login and account activity"  checked={notifs.security}  onChange={(v) => setNotifs({ ...notifs, security: v })} />
-                  <Toggle label="Product updates"      description="Releases and improvements"   checked={notifs.updates}   onChange={(v) => setNotifs({ ...notifs, updates: v })} />
+                  <Toggle label="Marketing & offers"  description="Promotions and new features" checked={notifs.marketing} onChange={(v) => updateNotif('marketing', v)} />
+                  <Toggle label="Security alerts"     description="Login and account activity"  checked={notifs.security}  onChange={(v) => updateNotif('security', v)} />
+                  <Toggle label="Product updates"     description="Releases and improvements"   checked={notifs.updates}   onChange={(v) => updateNotif('updates', v)} />
                 </div>
               </Card>
             </RevealSection>
@@ -225,7 +229,7 @@ export default function Settings() {
                     <div className="security-section-title">Active Sessions</div>
                     <div className="session-list">
                       {[
-                        { device: 'Chrome on Windows', location: 'Algiers, Algeria', current: true },
+                        { device: 'Chrome on Windows', location: 'Algiers, Algeria', current: true  },
                         { device: 'Safari on iPhone',  location: 'Algiers, Algeria', current: false },
                       ].map((s, i) => (
                         <div key={i} className="session-row">
@@ -262,7 +266,7 @@ export default function Settings() {
                     </p>
                     <div style={{ display: 'flex', gap: '10px', marginTop: '16px' }}>
                       <Button variant="primary" size="sm">Upgrade to Enterprise</Button>
-                      <Button variant="ghost" size="sm">Cancel Plan</Button>
+                      <Button variant="ghost"   size="sm">Cancel Plan</Button>
                     </div>
                   </div>
                   <div className="setting-group-label" style={{ marginTop: '24px' }}>Payment Method</div>
