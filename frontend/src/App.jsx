@@ -12,6 +12,7 @@ import { LanguageProvider } from './context/LanguageContext';
 // Layout & Guards
 import DashboardLayout from './components/layout/DashboardLayout';
 import ProtectedRoute from './components/ProtectedRoute';
+import AIAssistantWidget from './components/ui/AIAssistantWidget';
 
 // Common Pages
 import LoginPage from './pages/LoginPage';
@@ -92,6 +93,7 @@ export default function App() {
             <LanguageProvider>
               <BrowserRouter>
                 <AppRoutes />
+                <AIAssistantWidget />
                 {/* Keep sonner Toaster as fallback, but ToastProvider handles custom toasts */}
                 <Toaster 
                   position="top-right" 

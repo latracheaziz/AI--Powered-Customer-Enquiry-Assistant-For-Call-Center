@@ -1,22 +1,99 @@
+/* ============================================
+   UICard — Modern Interactive Card
+   ============================================ */
+
 .ui-card {
   background: var(--emp-bg-card, var(--glass-bg));
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg, 16px);
-  transition: all 0.25s ease;
-  animation: emp-fadeInUp 0.45s ease forwards;
+  border-radius: var(--radius-lg, 18px);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: emp-fadeInUp 0.45s cubic-bezier(0.4, 0, 0.2, 1) forwards;
   overflow: hidden;
+  position: relative;
+  backdrop-filter: blur(12px);
 }
-.ui-card:hover { border-color: var(--border-color-hover, var(--border-color)); box-shadow: var(--shadow-lg, 0 8px 32px rgba(0,0,0,0.12)); transform: translateY(-2px); }
-.ui-card--glowing:hover { box-shadow: var(--shadow-lg, 0 8px 32px rgba(0,0,0,0.12)), 0 0 20px rgba(99, 102, 241, 0.3); }
 
-.ui-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 20px 22px 0; }
-.ui-card-title { font-size: 15px; font-weight: 600; color: var(--text-primary); letter-spacing: -0.2px; }
-.ui-card-subtitle { font-size: 12.5px; color: var(--text-muted, var(--text-secondary)); margin-top: 3px; }
+/* Top-edge inner shine */
+.ui-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+  pointer-events: none;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+/* Animated gradient border on hover */
+.ui-card::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: calc(var(--radius-lg, 18px) + 1px);
+  background: linear-gradient(135deg, #6366f1, #8b5cf6, #06b6d4, #6366f1);
+  background-size: 300% 300%;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  z-index: -1;
+  animation: ui-card-border-spin 4s linear infinite paused;
+}
+
+.ui-card:hover::after {
+  opacity: 0.7;
+  animation-play-state: running;
+}
+
+@keyframes ui-card-border-spin {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.ui-card:hover {
+  border-color: transparent;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.14), 0 0 24px rgba(99, 102, 241, 0.1);
+  transform: translateY(-3px);
+}
+
+.ui-card--glowing:hover {
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.14), 0 0 32px rgba(99, 102, 241, 0.25);
+}
+
+.ui-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 22px 0;
+  position: relative;
+  z-index: 2;
+}
+
+.ui-card-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.3px;
+}
+
+.ui-card-subtitle {
+  font-size: 12.5px;
+  color: var(--text-muted, var(--text-secondary));
+  margin-top: 3px;
+}
+
 .ui-card-action { flex-shrink: 0; }
-.ui-card-body { padding: 20px 22px; }
+
+.ui-card-body {
+  padding: 20px 22px;
+  position: relative;
+  z-index: 2;
+}
+
 .ui-card-body--no-padding { padding: 0; }
 
 @keyframes emp-fadeInUp {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
 }

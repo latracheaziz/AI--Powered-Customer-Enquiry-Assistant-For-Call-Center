@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
 import { useSidebar } from '../../context/SidebarContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -41,34 +41,70 @@ export default function UnifiedSidebar() {
 
   return (
     <aside 
-      className={`fixed top-0 left-0 h-full border-r border-[var(--border-subtle)] bg-[var(--bg-sidebar,var(--surface))] z-[100] transition-all duration-300 flex flex-col ${
+      className={`fixed top-0 left-0 h-full border-r border-[var(--border-subtle)] z-[100] transition-all duration-300 flex flex-col ${
         isCollapsed ? 'w-[72px]' : 'w-[260px]'
       } ${
         isMobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
       }`}
+      style={{
+        background: 'var(--bg-sidebar, var(--surface))',
+        backdropFilter: 'blur(20px)',
+        WebkitBackdropFilter: 'blur(20px)',
+      }}
     >
+      {/* Top gradient line */}
+      <div className="absolute top-0 left-0 right-0 h-[2px] z-10"
+        style={{ background: 'linear-gradient(90deg, #6366f1, #8b5cf6, #06b6d4)' }}
+      />
+
+      {/* Logo / Brand */}
       <div className="flex items-center gap-3 p-5 border-b border-[var(--border-subtle)] min-h-[72px]">
-        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-brand-600 flex items-center justify-center text-white font-bold text-lg shrink-0 shadow-glow">
+        <motion.div
+          whileHover={{ scale: 1.1, rotate: -5 }}
+          transition={{ type: 'spring', stiffness: 400, damping: 15 }}
+          className="w-9 h-9 rounded-xl flex items-center justify-center text-white font-bold text-lg shrink-0 relative"
+          style={{
+            background: 'linear-gradient(135deg, #4f46e5, #6366f1, #8b5cf6)',
+            boxShadow: '0 0 0 2px rgba(99,102,241,0.2), 0 4px 16px rgba(99,102,241,0.35)',
+          }}
+        >
           A
-        </div>
-        {!isCollapsed && (
-          <motion.span 
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-            className="font-bold text-lg text-[var(--text-primary)] whitespace-nowrap tracking-tight"
-          >
-            {isEmployee ? "Employee Dashboard" : "Admin Dashboard"}
-          </motion.span>
-        )}
+          {/* Subtle pulse ring */}
+          <span className="absolute inset-0 rounded-xl animate-ping"
+            style={{ background: 'rgba(99,102,241,0.2)', animationDuration: '3s' }}
+          />
+        </motion.div>
+
+        <AnimatePresence>
+          {!isCollapsed && (
+            <motion.div
+              initial={{ opacity: 0, x: -8 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -8 }}
+              transition={{ duration: 0.2 }}
+            >
+              <span className="font-bold text-[15px] text-[var(--text-primary)] whitespace-nowrap tracking-tight block leading-tight">
+                {isEmployee ? 'Employee Dashboard' : 'Admin Dashboard'}
+              </span>
+              <span className="text-[10.5px] font-semibold uppercase tracking-widest"
+                style={{ color: '#6366f1', letterSpacing: '0.1em' }}
+              >
+                AI Call Center
+              </span>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
-      <nav className="flex-1 py-6 px-3 overflow-y-auto overflow-x-hidden flex flex-col gap-1.5 flex-nowrap">
+      {/* Navigation */}
+      <nav className="flex-1 py-5 px-3 overflow-y-auto overflow-x-hidden flex flex-col gap-1 flex-nowrap">
         {!isCollapsed && (
-          <div className="px-3 pb-2 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
+          <div className="px-3 pb-2 text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-[0.12em]">
             Main Menu
           </div>
         )}
         
-        {navItems.map((item) => {
+        {navItems.map((item, idx) => {
           const Icon = item.icon;
           const isActive = location.pathname.includes(item.path);
           
@@ -76,48 +112,99 @@ export default function UnifiedSidebar() {
             <Link
               key={item.path}
               to={item.path}
+              title={isCollapsed ? t(item.labelKey) : undefined}
               className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 group relative ${
                 isActive 
-                  ? 'bg-brand-500/10 text-brand-500' 
-                  : 'text-[var(--text-secondary)] hover:bg-[var(--hover-bg,rgba(0,0,0,0.04))] hover:text-[var(--text-primary)]'
+                  ? 'text-brand-500' 
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
+              style={{
+                background: isActive
+                  ? 'linear-gradient(135deg, rgba(99,102,241,0.15), rgba(139,92,246,0.08))'
+                  : undefined,
+                border: isActive ? '1px solid rgba(99,102,241,0.2)' : '1px solid transparent',
+                boxShadow: isActive ? '0 2px 12px rgba(99,102,241,0.12)' : undefined,
+              }}
+              onMouseEnter={e => {
+                if (!isActive) {
+                  e.currentTarget.style.background = 'var(--hover-bg, rgba(99,102,241,0.06))';
+                  e.currentTarget.style.borderColor = 'rgba(99,102,241,0.1)';
+                }
+              }}
+              onMouseLeave={e => {
+                if (!isActive) {
+                  e.currentTarget.style.background = '';
+                  e.currentTarget.style.borderColor = 'transparent';
+                }
+              }}
             >
+              {/* Active left-border indicator */}
               {isActive && (
                 <motion.div
                   layoutId="activeNavPattern"
-                  className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-brand-500 rounded-r-full"
+                  className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-6 rounded-r-full"
+                  style={{ background: 'linear-gradient(180deg, #6366f1, #8b5cf6)' }}
+                  transition={{ type: 'spring', stiffness: 500, damping: 30 }}
                 />
               )}
               
-              <Icon 
-                size={20} 
-                className={`shrink-0 transition-transform duration-200 ${
-                  isActive ? 'scale-110' : 'group-hover:scale-110'
-                }`}
-                style={{ fontSize: 20 }}
-              />
+              {/* Icon */}
+              <div className={`shrink-0 transition-all duration-200 ${
+                isActive ? 'scale-110' : 'group-hover:scale-110'
+              }`}
+                style={{
+                  color: isActive ? '#6366f1' : undefined,
+                  filter: isActive ? 'drop-shadow(0 0 6px rgba(99,102,241,0.5))' : undefined,
+                }}
+              >
+                <Icon size={19} style={{ fontSize: 19 }} />
+              </div>
               
-              {!isCollapsed && (
-                <span className="font-medium whitespace-nowrap animate-fade-in text-sm">
-                  {t(item.labelKey)}
-                </span>
-              )}
+              <AnimatePresence>
+                {!isCollapsed && (
+                  <motion.span
+                    initial={{ opacity: 0, x: -6 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -6 }}
+                    transition={{ duration: 0.15, delay: idx * 0.02 }}
+                    className="font-medium whitespace-nowrap text-sm"
+                  >
+                    {t(item.labelKey)}
+                  </motion.span>
+                )}
+              </AnimatePresence>
             </Link>
           );
         })}
       </nav>
 
+      {/* Footer collapse button */}
       <div className="p-4 border-t border-[var(--border-subtle)]">
-        <button
+        <motion.button
           onClick={toggleSidebar}
-          className="flex items-center justify-center w-full gap-2 p-2 rounded-xl text-[var(--text-secondary)] hover:bg-[var(--hover-bg)] hover:text-[var(--text-primary)] transition-all duration-200 hidden lg:flex"
+          whileHover={{ scale: 1.04 }}
+          whileTap={{ scale: 0.96 }}
+          className="flex items-center justify-center w-full gap-2 p-2.5 rounded-xl text-[var(--text-secondary)] transition-all duration-200 hidden lg:flex group"
+          style={{ border: '1px solid transparent' }}
+          onMouseEnter={e => {
+            e.currentTarget.style.background = 'var(--hover-bg)';
+            e.currentTarget.style.borderColor = 'rgba(99,102,241,0.15)';
+            e.currentTarget.style.color = 'var(--text-primary)';
+          }}
+          onMouseLeave={e => {
+            e.currentTarget.style.background = '';
+            e.currentTarget.style.borderColor = 'transparent';
+            e.currentTarget.style.color = '';
+          }}
         >
           <ArrowLeftToLine 
-            size={18} 
-            className={`transition-transform duration-300 ${isCollapsed ? 'rotate-180' : ''}`}
+            size={17} 
+            className={`transition-transform duration-300 ${isCollapsed ? 'rotate-180' : ''} group-hover:text-brand-500`}
           />
-          {!isCollapsed && <span className="font-medium text-sm">Collapse</span>}
-        </button>
+          {!isCollapsed && (
+            <span className="font-medium text-sm group-hover:text-[var(--text-primary)]">Collapse</span>
+          )}
+        </motion.button>
       </div>
     </aside>
   );

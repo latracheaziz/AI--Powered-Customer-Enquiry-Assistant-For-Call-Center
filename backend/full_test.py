@@ -3,7 +3,7 @@ import json
 import time
 
 time.sleep(1)
-BASE_URL = "http://127.0.0.1:8000"
+BASE_URL = "http://127.0.0.1:8000/api"
 
 print("\n" + "="*60)
 print("🧪 FASTAPI BACKEND COMPLETE TEST")
@@ -20,14 +20,14 @@ except Exception as e:
 # Test 2: Login
 token = None
 try:
-    r = requests.post(f"{BASE_URL}/auth/login", json={"email": "admin@gmail.com", "password": "123456"})
+    r = requests.post(f"{BASE_URL}/auth/login", json={"email": "azizlatrache5@gmail.com", "password": "aziz1234"})
     print(f"✅ Test 2 - Login: {r.status_code}")
     if r.status_code == 200:
         result = r.json()
         token = result["access_token"]
         print(f"   Access Token: {token[:40]}...")
         print(f"   Token Type: {result['token_type']}")
-        print(f"   Role: {result['role']}\n")
+        print(f"   Role: {result['user']['role']}\n")
     else:
         print(f"   ERROR: {r.text}\n")
 except Exception as e:
@@ -35,7 +35,7 @@ except Exception as e:
 
 # Test 3: Get Employees (should be empty list)
 try:
-    r = requests.get(f"{BASE_URL}/employees")
+    r = requests.get(f"{BASE_URL}/employees/")
     print(f"✅ Test 3 - Get Employees: {r.status_code}")
     print(f"   Response: {json.dumps(r.json(), indent=2)}")
     print(f"   Count: {len(r.json())} employees\n")
@@ -47,7 +47,7 @@ if token:
     try:
         headers = {"Authorization": f"Bearer {token}"}
         emp_data = {"name": "John Smith", "email": "john@company.com", "position": "Senior Developer"}
-        r = requests.post(f"{BASE_URL}/employees", json=emp_data, headers=headers)
+        r = requests.post(f"{BASE_URL}/employees/", json=emp_data, headers=headers)
         print(f"✅ Test 4 - Create Employee (Super Admin): {r.status_code}")
         print(f"   Response: {json.dumps(r.json(), indent=2)}\n")
     except Exception as e:
@@ -55,7 +55,7 @@ if token:
 
 # Test 5: Get Employees Again (should have 1)
 try:
-    r = requests.get(f"{BASE_URL}/employees")
+    r = requests.get(f"{BASE_URL}/employees/")
     print(f"✅ Test 5 - Get Employees (after create): {r.status_code}")
     employees = r.json()
     print(f"   Total Employees: {len(employees)}")
@@ -83,7 +83,7 @@ try:
         user_token = r.json()["access_token"]
         headers = {"Authorization": f"Bearer {user_token}"}
         emp_data = {"name": "Jane Doe", "email": "jane@company.com", "position": "Developer"}
-        r2 = requests.post(f"{BASE_URL}/employees", json=emp_data, headers=headers)
+        r2 = requests.post(f"{BASE_URL}/employees/", json=emp_data, headers=headers)
         print(f"✅ Test 7 - Create Employee as Regular User: {r2.status_code}")
         if r2.status_code != 200:
             print(f"   Expected 403 Forbidden: {r2.json()['detail']}\n")

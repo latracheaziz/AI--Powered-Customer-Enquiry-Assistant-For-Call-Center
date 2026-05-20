@@ -34,13 +34,17 @@ def process_audio_background(temp_path: Path, call_record_id: int, duration: str
         print(f"[Monolith] Updating DB for call {call_record_id}...")
         record = db.query(CallRecord).filter(CallRecord.id == call_record_id).first()
         if record:
-            record.status = "Completed"
-            record.transcript = eval_data.get("clean_transcript", transcript)
-            record.rating = int(eval_data.get("rating", 3))
+            record.status      = "Completed"
+            record.transcript  = eval_data.get("clean_transcript", transcript)
+            record.rating      = int(eval_data.get("rating", 3))
             record.explanation = eval_data.get("explanation", "")
-            record.strengths = json.dumps(eval_data.get("strengths", []))
-            record.weaknesses = json.dumps(eval_data.get("weaknesses", []))
+            record.strengths   = json.dumps(eval_data.get("strengths",   []))
+            record.weaknesses  = json.dumps(eval_data.get("weaknesses",  []))
             record.suggestions = json.dumps(eval_data.get("suggestions", []))
+            # NLP pre-classification results
+            record.sentiment   = eval_data.get("sentiment", "neutral")
+            record.intent      = eval_data.get("intent",    "other")
+            record.priority    = eval_data.get("priority",  "medium")
             db.commit()
     except Exception as e:
         print(f"[Monolith Background Error] {e}")
@@ -96,7 +100,11 @@ async def analyze_call(
             explanation="",
             strengths=[],
             weaknesses=[],
-            suggestions=[]
+            suggestions=[],
+            # NLP fields initialised as empty; set by background task on completion
+            sentiment="neutral",
+            intent="other",
+            priority="medium",
         )
         
         call_record = create_call_record(db, current_user.id, record_create)

@@ -104,8 +104,9 @@ export default function EmpStartCall() {
       const formData = new FormData();
       formData.append('file', audioBlob, fileBlob ? fileBlob.name : 'call_recording.webm');
       formData.append('duration', overrideDuration || formatTime(timer));
-      // Link call to this employee
-      formData.append('employee_id', user?.id || ""); 
+      if (user?.id) {
+        formData.append('employee_id', user.id); 
+      }
 
       // Send to server
       const { data } = await callsAPI.analyzeAudio(formData);

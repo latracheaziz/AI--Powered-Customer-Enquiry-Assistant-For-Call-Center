@@ -9,8 +9,11 @@ FastAPI application entry point.
 
 import logging
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
+import os
 
 from app.database import Base, engine, SessionLocal
 from app.core.config import settings
@@ -76,12 +79,39 @@ app.add_middleware(
 )
 
 # ─── Routes ────────────────────────────────────────────────
-app.include_router(auth.router)
-app.include_router(employee.router)
-app.include_router(calls.router)
+app.include_router(auth.router, prefix="/api")
+app.include_router(employee.router, prefix="/api")
+app.include_router(calls.router, prefix="/api")
 
 
-@app.get("/health", tags=["Health"])
+@app.get("/api/health", tags=["Health"])
 def health_check():
     """Health check endpoint."""
     return {"status": "ok", "version": settings.APP_VERSION}
+
+# ─── Serve React Frontend ──────────────────────────────────
+frontend_dist = os.path.join(settings.BASE_DIR, "../frontend/dist")
+
+if os.path.exists(frontend_dist):
+    app.mount("/assets", StaticFiles(directory=os.path.join(frontend_dist, "assets")), name="assets")
+
+    @app.get("/{catchall:path}", include_in_schema=False)
+    def serve_react_app(catchall: str):
+        # Ignore API requests
+        if catchall.startswith("api/"):
+            raise HTTPException(status_code=404, detail="Not Found")
+        
+        index_file = os.path.join(frontend_dist, "index.html")
+        file_path = os.path.join(frontend_dist, catchall)
+        
+        # If the file specifically requested exists (like favicon.ico), serve it
+        if os.path.exists(file_path) and os.path.isfile(file_path):
+            return FileResponse(file_path)
+            
+        # Otherwise serve index.html
+        if os.path.exists(index_file):
+            return FileResponse(index_file)
+            
+        return {"error": "Frontend index.html not found"}
+else:
+    logger.warning("Frontend build directory not found. Please run 'npm run build' in the frontend directory.")
